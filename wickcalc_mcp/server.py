@@ -26,6 +26,11 @@ MAX_MONEY = 1e9
 MAX_BURNS = 30
 MAX_ADDITIONS = 10
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 WeightUnit = Literal["g", "oz", "lb", "kg"]
 LengthUnit = Literal["in", "cm", "mm"]
 Currency = Literal["$", "€", "£", "A$", "C$", "R$", "₴", "¥", "₩", "₺", "zł", "元"]
@@ -88,7 +93,7 @@ class WaxResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Wax and fragrance oil for a candle jar or batch", annotations=READ_ONLY)
+@server.tool(title="Wax and fragrance oil for a candle jar or batch", annotations=_ro("Wax and fragrance oil for a candle jar or batch"))
 def calculate_candle_wax(
     size_from: Literal["water_weight", "volume", "round_jar", "square_jar", "fill_weight"] = Field(
         "water_weight", description="How one candle's size is given: weight of water to the fill line, jar volume "
@@ -199,7 +204,7 @@ class LoadResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Convert or check a candle fragrance load", annotations=READ_ONLY)
+@server.tool(title="Convert or check a candle fragrance load", annotations=_ro("Convert or check a candle fragrance load"))
 def convert_fragrance_load(
     load_percent: float | None = Field(None, ge=0, le=95, allow_inf_nan=False,
                                        description="A fragrance load to convert"),
@@ -261,7 +266,7 @@ class CostResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Cost per candle (materials, labor, overhead)", annotations=READ_ONLY)
+@server.tool(title="Cost per candle (materials, labor, overhead)", annotations=_ro("Cost per candle (materials, labor, overhead)"))
 def estimate_candle_cost(
     fill_per_candle: float = Field(gt=0, le=MAX_WEIGHT, allow_inf_nan=False,
                                    description="Wax + fragrance in one candle, in weight_unit (calculate_candle_wax)"),
@@ -379,7 +384,7 @@ ETSY_COUNTRY = {"GB": "uk", "DE": "de", "AT": "de", "NL": "de", "BE": "de", "IE"
                 "LU": "de", "FR": "fr", "ES": "es", "IT": "it", "CA": "ca", "AU": "au"}
 
 
-@server.tool(title="Candle price for Etsy, craft fairs and wholesale", annotations=READ_ONLY)
+@server.tool(title="Candle price for Etsy, craft fairs and wholesale", annotations=_ro("Candle price for Etsy, craft fairs and wholesale"))
 def price_candle_for_profit(
     candle_cost: float = Field(ge=0, le=MAX_MONEY, allow_inf_nan=False,
                                description="Cost to make one candle (estimate_candle_cost), in currency"),
@@ -504,7 +509,7 @@ class WickAdviceResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Wick size up or down from burn tests", annotations=READ_ONLY)
+@server.tool(title="Wick size up or down from burn tests", annotations=_ro("Wick size up or down from burn tests"))
 def advise_wick_from_burn_tests(
     burns: list[BurnIn] = Field(default_factory=list, max_length=MAX_BURNS,
                                 description="Test burns of one candle and wick, oldest first"),
